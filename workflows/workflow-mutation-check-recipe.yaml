@@ -1,0 +1,36 @@
+id: bf589f0d-ad64-4063-a3c1-70e136c87784
+name: "@puddleworks/mutation-check-recipe"
+description: "Answer \"mutation check results for capture\" from the latest stored run."
+version: 1
+tags:
+  puddle: "true"
+  maxReruns: "3"
+  maxWallClock: "1m"
+  puddlerouterRecipe: '{"id":"mutation-check-results","extension":"@puddleworks/mutation-check","pattern":"mutation check results for ([\\w-](?:[\\w.-]{0,62}[\\w-])?)(?: ?[?.!]+)?","dataName":"answer","inputs":{"repo":{"capture":1,"as":"word"}},"each":{"path":"items","line":"{text}"},"template":"{lines}","empty":"No mutation check has been run for that repository yet.","source":{"url":"http://127.0.0.1:3002/requests/5aa03737-7646-4251-b18b-7bc8d5b54967","version":1}}'
+
+inputs:
+  type: object
+  properties:
+    repo:
+      type: string
+      description: "The repository's folder name, or the last part of it"
+  required:
+    - repo
+
+jobs:
+  - name: main
+    description: "Answer once from the latest stored run."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: latest
+        description: "The latest run's commit and time, its counts, and each surviving mutant by name. It runs no test and calls no model."
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: mutation-check-model
+          methodName: latest
+          inputs:
+            repository: ${{ inputs.repo }}

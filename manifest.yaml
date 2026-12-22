@@ -4,7 +4,10 @@ version: "2026.12.22.1"
 description: "For one repository, commit, test command and file of named find-and-replace mutants, apply each mutant in a scratch copy of the commit, confirm it still type-checks, run the tests and record which tests caught it, without changing the repository."
 repository: "https://github.com/puddle-works/mutation-check"
 license: MIT
-visibility: private
+visibility: public
+labels:
+  - puddlerouter-recipe
+  - effects-read
 additionalFiles:
   - README.md
   - LICENSE
@@ -13,3 +16,4 @@ models:
   - mutation_check.ts
 workflows:
   - workflow-mutation-check.yaml
+  - workflow-mutation-check-recipe.yaml
