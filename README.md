@@ -150,7 +150,8 @@ values shorter than 6 characters.
 permissions, as they do by hand, and with a mistake put in on purpose. They can
 read your home folder and write wherever you can. The run compares the
 repository's commit, branch and `git status` before and after, and says so if
-anything changed.
+anything changed. In a repository with git filters, such as LFS, an ordinary
+`git status` of yours during the run can cause that message too.
 
 ## Limits
 
@@ -162,6 +163,8 @@ anything changed.
   on the unchanged copy.
 - A process a test starts in a session of its own outlives the time limit on
   macOS; on Linux it is stopped too.
+- A line in the output that reads like a runner's closing failure line, or
+  Deno's "error: Type checking failed", counts as one.
 - Submodules aren't copied, and Git LFS files are copied as their pointers.
 - It needs `git`, `sh` and `cp`, and doesn't run on Windows.
 

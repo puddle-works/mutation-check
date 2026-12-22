@@ -1,6 +1,6 @@
 /** The copied output reader is unchanged, and Deno's list of failures is read. */
 import { assertEquals } from "jsr:@std/assert@1.0.19";
-import { denoFailures, saysFailed } from "./failures.ts";
+import { denoFailures, saysFailed, withoutPrinted } from "./failures.ts";
 
 Deno.test("test_output.ts is the copy its header names", async () => {
   const text = await Deno.readTextFile(
@@ -57,6 +57,8 @@ Deno.test("a runner's closing line says that something failed, and passing ones 
       "# fail 1",
       "ℹ fail 12",
       "Tests:       1 failed, 2 passed, 3 total",
+      "Test Suites: 1 failed, 1 passed, 2 total",
+      " Test Files  1 failed | 1 passed (2)",
       "      Tests  1 failed | 2 passed (3)",
       '{"numFailedTestSuites":1,"success":false,"testResults":[]}',
     ]
@@ -73,6 +75,33 @@ Deno.test("a runner's closing line says that something failed, and passing ones 
       '{"success":false}',
       "the build FAILED | then passed",
       "a job with 1 failed step is retried",
+      "1 failed login retried in 3.2s",
+      "Test Suites: 2 passed, 2 total",
+      " Test Files  2 passed (2)",
     ]
   ) assertEquals(saysFailed(`some output\n${passed}\n`), false, passed);
+});
+
+Deno.test("what a Deno test itself prints is no failure and no type error", () => {
+  const printed = `running 1 test from ./a_test.ts
+prints ...
+------- output -------
+FAILED | 0 passed | 1 failed (1ms)
+error: Type checking failed.
+----- output end -----
+prints ... ok (1ms)
+`;
+  assertEquals(
+    withoutPrinted(printed),
+    "running 1 test from ./a_test.ts\nprints ...\nprints ... ok (1ms)\n",
+  );
+  // A test that runs Deno prints such lines too.
+  assertEquals(
+    withoutPrinted(
+      `a\n------- output -------\n${printed}----- output end -----\nb\n`,
+    ),
+    "a\nb\n",
+  );
+  const cut = "------- output -------\nFAILED | 0 passed | 1 failed (1ms)\n";
+  assertEquals(withoutPrinted(cut), cut);
 });

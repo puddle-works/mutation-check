@@ -13,7 +13,7 @@ import {
   removeTree,
   writeChanged,
 } from "./copies.ts";
-import { denoFailures, saysFailed } from "./failures.ts";
+import { denoFailures, saysFailed, withoutPrinted } from "./failures.ts";
 import {
   commandEnvironment,
   everyText,
@@ -88,8 +88,10 @@ interface Verdict {
 }
 
 function judge(ended: Ended, tree: string): Verdict {
-  const output = `${ended.stdout}\n${ended.stderr}`;
-  const parsed = parseTestOutput(ended.stdout, ended.stderr, tree);
+  const stdout = withoutPrinted(ended.stdout);
+  const stderr = withoutPrinted(ended.stderr);
+  const output = `${stdout}\n${stderr}`;
+  const parsed = parseTestOutput(stdout, stderr, tree);
   const read = parsed.results.filter((r) => r.outcome === "failed")
     .map((r) => r.name);
   const listed = denoFailures(output);

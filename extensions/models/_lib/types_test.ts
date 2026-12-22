@@ -130,3 +130,18 @@ Deno.test("AC1: failures of every suite a command runs are named; one empty suit
     "again",
   ]);
 });
+
+Deno.test("a passing test that prints a runner's failure changes no outcome", async () => {
+  await using f = await Fixture.make({
+    ...DENO_REPO,
+    "prints_test.ts":
+      `Deno.test("prints", () => console.log("FAILED | 0 passed | 1 failed\\nerror: Type checking failed."));\n`,
+  });
+  const item = await f.check([
+    { name: "thrice", file: "sum.ts", find: "a * 2", replace: "a * 3" },
+  ], {
+    testCommand: "deno test && grep -q 'a [*] 2' sum.ts",
+    typeCheckCommand: "none",
+  });
+  assertEquals(item.mutants[0].outcome, "caught");
+});

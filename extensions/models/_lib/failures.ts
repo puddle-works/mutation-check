@@ -28,11 +28,11 @@ const CLOSING = [
   // Deno
   /^FAILED \| \d+ passed/m,
   // pytest, with its rule or without (-q)
-  /^(?:=+ )?(?:\d+ [a-z]+, )*[1-9]\d* (?:failed|errors?)\b.* in [\d.]+s/m,
+  /^(?:=+ )?(?:\d+ [a-z]+, )*[1-9]\d* (?:failed|errors?)(?:, \d+ [a-z]+)* in [\d.]+s/m,
   // Node, TAP and spec
   /^(?:#|\u2139) fail [1-9]/m,
   // Jest and Vitest
-  /^ *Tests:? +(?:\d+ [a-z]+(?:,| \|) )*[1-9]\d* failed/m,
+  /^ *(?:Tests|Test Suites|Test Files):? +(?:\d+ [a-z]+(?:,| \|) )*[1-9]\d* failed/m,
   /"numFailedTestSuites":\s*[1-9]/,
 ];
 
@@ -40,4 +40,26 @@ const CLOSING = [
 export function saysFailed(output: string): boolean {
   const text = output.replace(ANSI, "");
   return CLOSING.some((line) => line.test(text));
+}
+
+/**
+ * The output without what Deno's tests printed themselves, which Deno puts
+ * between two lines of its own. A block that was cut off is left as it is.
+ */
+export function withoutPrinted(output: string): string {
+  const kept: string[] = [];
+  let printed: string[] = [];
+  let depth = 0;
+  for (const line of output.replace(ANSI, "").split("\n")) {
+    if (/^-+ (?:[a-z-]+ )?output -+$/.test(line)) depth++;
+    if (depth === 0) {
+      kept.push(line);
+      continue;
+    }
+    printed.push(line);
+    if (/-- (?:[a-z-]+ )?output end --/.test(line) && --depth === 0) {
+      printed = [];
+    }
+  }
+  return [...kept, ...printed].join("\n");
 }

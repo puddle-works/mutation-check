@@ -69,8 +69,6 @@ It holds one puddle: one extension with one bounded purpose.
   version they review. `.claude/settings.json` asks before each adversarial
   review round starts, since a round costs a fresh agent: a build has two at
   most, publish included, as Factory's `round` counts them.
-- `example.ts`, its test and `workflows/workflow-example.yaml` are
-  placeholders. Replace them; do not extend them.
 - A web UI is Preact rendered on the server, written with `h()` in `.ts`,
   because the swamp registry rejects `.tsx`. Capture's page works this way
   ([ADR-006][ui]).
@@ -84,7 +82,7 @@ It holds one puddle: one extension with one bounded purpose.
 Check that tests catch a named set of broken variants. Built by puddleworks-factory from the app spec `mutation-check`;
 the specification below was agreed before it was handed over.
 
-Spec: [where it was agreed](http://127.0.0.1:3002/requests/5aa03737-7646-4251-b18b-7bc8d5b54967), version 1, hash `da2fb5316fec0c98187c45895e05387995b5651ec0360124284560e650bb4639`.
+Spec: `spec/requests/5aa03737-7646-4251-b18b-7bc8d5b54967/outcome-spec.v1.json`, version 1, hash `da2fb5316fec0c98187c45895e05387995b5651ec0360124284560e650bb4639`.
 
 ## Bounded purpose
 
@@ -116,23 +114,17 @@ Anything on this list, or anything beyond the purpose above, needs a new
 spec. Do not add it here, and do not add permissions or secrets the
 settings above do not name.
 
-## Finishing the draft
+## How it is built
 
-1. Replace the `run` stub in `extensions/models/mutation_check.ts` with the
-   real behaviour. Keep the argument names: the workflow and the run form
-   depend on them.
-2. Give `ResultSchema.items` the shape of the output above, and add tests for
-   the behaviour to `extensions/models/mutation_check_test.ts`. Leave the
-   generated tests as they are: they stub `run`, so they keep passing. Tests
-   of the behaviour call `run` directly with working settings.
-3. If the tests need permissions (`--allow-read`, `--allow-net`, …), add the
-   same flags to the "Test it" command in `README.md` and to the test commands
-   in `.github/workflows/ci.yml`, and, if the repo has a `Makefile`, to its
-   `test` target.
-4. `deno check` and `deno test` must pass before review.
-
-A web UI is Preact rendered on the server, written with `h()` in `.ts`,
-because the swamp registry rejects `.tsx`. The Factory's viewer works this
-way.
+- `_lib/check.ts` runs one check. `judge` in it decides what one test run
+  means; `_lib/failures.ts` reads what the shared reader leaves out.
+- `_lib/test_output.ts` is a verbatim copy, as its header says, and a test
+  checks its hash. Change the original, not the copy.
+- `_lib/repository.ts` and `_lib/copies.ts` are the only code that touches the
+  repository and the scratch folder. The repository is only read.
+- The recipe is `workflows/workflow-mutation-check-recipe.yaml`. It answers
+  from the latest stored run and starts none.
+- The tests make small git repositories and start `git`, `sh` and Deno, so
+  `make test` needs the permissions the `Makefile` names.
 
 <!-- END puddleworks-factory app section -->
