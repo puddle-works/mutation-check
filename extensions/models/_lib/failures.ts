@@ -28,7 +28,7 @@ const CLOSING = [
   // Deno
   /^FAILED \| \d+ passed/m,
   // pytest, with its rule or without (-q)
-  /^(?:=+ )?(?:\d+ [a-z]+, )*[1-9]\d* (?:failed|errors?)(?:, \d+ [a-z]+)* in [\d.]+s/m,
+  /^(?:=+ )?(?:\d+ [a-z]+, )*[1-9]\d* (?:failed|errors?)(?:, \d+ [a-z]+(?: [a-z]+)*)* in [\d.]+s/m,
   // Node, TAP and spec
   /^(?:#|\u2139) fail [1-9]/m,
   // Jest and Vitest

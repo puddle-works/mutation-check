@@ -17,7 +17,7 @@ const tag = JSON.parse(workflow.tags.puddlerouterRecipe);
 // As @puddleworks/recipes compiles it.
 const pattern = new RegExp(`^(?:${tag.pattern})$`, "i");
 const word = (phrase: string) =>
-  pattern.exec(phrase)?.[tag.inputs.repo.capture];
+  pattern.exec(phrase)?.[tag.inputs.repository.capture];
 
 Deno.test("AC7: the agreed phrase matches, with and without closing punctuation", () => {
   for (const end of ["", ".", "?", "!", " ?", "..."]) {

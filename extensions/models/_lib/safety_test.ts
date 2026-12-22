@@ -311,8 +311,9 @@ Deno.test("a temporary folder inside the repository is refused", async () => {
 
 Deno.test({
   name: "on Linux, a server a test starts in a session of its own is ended too",
-  ignore: Deno.build.os !== "linux",
   fn: async () => {
+    // Elsewhere such a process can't be told apart; the README says so.
+    if (Deno.build.os !== "linux") return;
     await using f = await Fixture.make({
       ...REPO,
       "test.sh":

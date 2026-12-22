@@ -6,16 +6,16 @@ tags:
   puddle: "true"
   maxReruns: "3"
   maxWallClock: "1m"
-  puddlerouterRecipe: '{"id":"mutation-check-results","extension":"@puddleworks/mutation-check","pattern":"mutation check results for ([\\w-](?:[\\w.-]{0,62}[\\w-])?)(?: ?[?.!]+)?","dataName":"answer","inputs":{"repo":{"capture":1,"as":"word"}},"each":{"path":"items","line":"{text}"},"template":"{lines}","empty":"No mutation check has been run for that repository yet.","source":{"url":"http://127.0.0.1:3002/requests/5aa03737-7646-4251-b18b-7bc8d5b54967","version":1}}'
+  puddlerouterRecipe: '{"id":"mutation-check-results","extension":"@puddleworks/mutation-check","pattern":"mutation check results for ([\\w-](?:[\\w.-]{0,62}[\\w-])?)(?: ?[?.!]+)?","dataName":"answer","inputs":{"repository":{"capture":1,"as":"word"}},"each":{"path":"items","line":"{text}"},"template":"{lines}","empty":"No mutation check has been run for that repository yet.","source":{"url":"http://127.0.0.1:3002/requests/5aa03737-7646-4251-b18b-7bc8d5b54967","version":1}}'
 
 inputs:
   type: object
   properties:
-    repo:
+    repository:
       type: string
       description: "The repository's folder name, or the last part of it"
   required:
-    - repo
+    - repository
 
 jobs:
   - name: main
@@ -33,4 +33,4 @@ jobs:
           modelIdOrName: mutation-check-model
           methodName: latest
           inputs:
-            repository: ${{ inputs.repo }}
+            repository: ${{ inputs.repository }}

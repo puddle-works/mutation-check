@@ -53,6 +53,7 @@ Deno.test("a runner's closing line says that something failed, and passing ones 
       "FAILED | 2 passed | 1 failed (3 steps) (2ms)",
       "=== 1 failed, 2 passed in 0.10s ===",
       "1 failed, 2 passed in 0.10s",
+      "1 failed, 2 passed, 3 subtests passed in 0.01s",
       "==== 2 passed, 1 error in 0.10s ====",
       "# fail 1",
       "ℹ fail 12",
