@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/mutation-check",
+  "version": "2026.12.22.1",
+  "reviewedAt": "2026-12-22T22:04:53Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "Carried from round 3; the changes touch no credential handling."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "Carried from round 3; the changes touch no logging."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "Judged again: closing lines from real pytest 8 and 9 runs with subtests are read as failed, and passing, skipped and xfailed ones are not."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "Judged again: 59 tests pass on macOS. The new closing-line case fails with the old pattern. The Linux-only test returns early elsewhere, so it checks something only on Linux, which was not run in this round."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "Carried from round 3; not touched by the changes."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "na",
+      "note": "Carried from round 3; not touched by the changes."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "Carried from round 3; only the early return of the Linux-only test changed, not the code that ends processes."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "Judged again: the diff adds no names, hosts, addresses or home paths, and the README's input name matches the recipe and the method."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Judged again for the recipe: its required input repository has the name of the latest method's argument, and the @puddleworks/recipes loader accepts it. The Zod schemas are unchanged, carried from round 3."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "Carried from round 3; not touched by the changes."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "Carried from round 3; not touched by the changes."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "Carried from round 3; not touched by the changes."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "Carried from round 3; not touched by the changes."
+    },
+    {
+      "id": "data-access",
+      "verdict": "pass",
+      "note": "Carried from round 3; not touched by the changes."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "na",
+      "note": "Carried from round 3; not touched by the changes."
+    }
+  ]
+}
