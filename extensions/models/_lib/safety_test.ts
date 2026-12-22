@@ -51,7 +51,10 @@ Deno.test("AC5: a stopped run ends what it started and leaves nothing behind", a
     await new Promise((r) => setTimeout(r, 50));
   }
   stop.abort();
+  const asked = Date.now();
   await failed;
+  // Not only once the time limit has passed.
+  assert(Date.now() - asked < 20_000);
   const pid = Number(await Deno.readTextFile(`${f.root}/pid`));
   assert(!await alive(pid));
   assertEquals(await f.hash(), before);
