@@ -1,0 +1,59 @@
+{
+  "criteria": [
+    {
+      "id": "AC1",
+      "tests": [
+        "AC1, AC2, AC4: caught with its tests' names, survived, not type-checking",
+        "AC1: a failure that names no test says so, with the end of the output",
+        "AC1: a failed test in the output is a catch even when the command exits 0",
+        "AC1: only the last lines of the output still show that a test failed",
+        "AC1: failures of every suite a command runs are named; one empty suite is no reason to stop"
+      ]
+    },
+    {
+      "id": "AC2",
+      "tests": [
+        "AC1, AC2, AC4: caught with its tests' names, survived, not type-checking",
+        "what one mutant's tests leave behind doesn't reach the next"
+      ]
+    },
+    {
+      "id": "AC3",
+      "tests": [
+        "AC3: a mutant that no longer matches runs nothing",
+        "AC3: text is looked for in the file as committed, not as the tests left it"
+      ]
+    },
+    {
+      "id": "AC4",
+      "tests": [
+        "AC1, AC2, AC4: caught with its tests' names, survived, not type-checking",
+        "AC4: type errors only the test command reports are not a catch",
+        "a type error is not a survivor when a pipe hides the exit code"
+      ]
+    },
+    {
+      "id": "AC5",
+      "tests": [
+        "AC5: the repository is exactly as before a good, a failing and a dirty run",
+        "AC5: a stopped run ends what it started and leaves nothing behind"
+      ]
+    },
+    {
+      "id": "AC6",
+      "tests": [
+        "AC6: a hanging mutant is stopped with all it started, and caught by timeout"
+      ]
+    },
+    {
+      "id": "AC7",
+      "tests": [
+        "AC7: the latest completed run answers, by name or by its ending",
+        "AC7: a word means the exact name first, then the one name ending in it",
+        "AC7: the counts, and every surviving mutant by name",
+        "AC7: more than twenty survivors are all named",
+        "AC7: the agreed phrase matches, with and without closing punctuation"
+      ]
+    }
+  ]
+}

@@ -158,12 +158,45 @@ export async function findCommit(git: Git, ref: string): Promise<string> {
   return sha.trim();
 }
 
+/**
+ * Settings that switch off the repository's filters, which are commands of its
+ * own: git would run them to copy a file, and to compare one for its status.
+ */
+async function withoutFilters(git: Git): Promise<Record<string, string>> {
+  const filters = new Set(["lfs"]);
+  const listed = await git.ask([
+    "config",
+    "-z",
+    "--name-only",
+    "--get-regexp",
+    "^filter\\..+\\.(clean|smudge|process)$",
+  ]);
+  for (const key of (listed ?? "").split("\0")) {
+    if (key) filters.add(key.slice("filter.".length, key.lastIndexOf(".")));
+  }
+  const off = [...filters].flatMap((name) => [
+    [`filter.${name}.clean`, ""],
+    [`filter.${name}.smudge`, ""],
+    [`filter.${name}.process`, ""],
+    [`filter.${name}.required`, "false"],
+  ]);
+  const env: Record<string, string> = { GIT_CONFIG_COUNT: String(off.length) };
+  off.forEach(([key, value], i) => {
+    env[`GIT_CONFIG_KEY_${i}`] = key;
+    env[`GIT_CONFIG_VALUE_${i}`] = value;
+  });
+  return env;
+}
+
 /** What must be the same after a run: the commit, the branch and the status. */
 export async function repositoryState(git: Git): Promise<string> {
   return JSON.stringify([
     await git.ask(["rev-parse", "--verify", "-q", "HEAD"]),
     await git.ask(["symbolic-ref", "-q", "HEAD"]),
-    await git.ask(["status", "--porcelain=v1", "-z", "--untracked-files=all"]),
+    await git.ask(
+      ["status", "--porcelain=v1", "-z", "--untracked-files=all"],
+      await withoutFilters(git),
+    ),
   ]);
 }
 
@@ -175,32 +208,11 @@ export async function copyCommit(
   index: string,
 ): Promise<void> {
   await Deno.mkdir(dir);
-  // Filters are commands from the repository's settings; none runs.
-  const filters = new Set(["lfs"]);
-  const listed = await git.ask([
-    "config",
-    "-z",
-    "--name-only",
-    "--get-regexp",
-    "^filter\\..+\\.(smudge|process)$",
-  ]);
-  for (const key of (listed ?? "").split("\0")) {
-    if (key) filters.add(key.slice("filter.".length, key.lastIndexOf(".")));
-  }
-  const off = [...filters].flatMap((name) => [
-    [`filter.${name}.smudge`, ""],
-    [`filter.${name}.process`, ""],
-    [`filter.${name}.required`, "false"],
-  ]);
-  const env: Record<string, string> = {
+  const env = {
+    ...await withoutFilters(git),
     GIT_INDEX_FILE: index,
     GIT_LFS_SKIP_SMUDGE: "1",
-    GIT_CONFIG_COUNT: String(off.length),
   };
-  off.forEach(([key, value], i) => {
-    env[`GIT_CONFIG_KEY_${i}`] = key;
-    env[`GIT_CONFIG_VALUE_${i}`] = value;
-  });
   await git.must(["read-tree", sha], env);
   await git.must([`--work-tree=${dir}`, "checkout-index", "-a", "-f"], env);
 }

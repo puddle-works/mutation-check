@@ -80,3 +80,53 @@ Deno.test("TypeScript outside a Deno project needs a type check command; other f
   assertEquals(item.typeCheckCommand, "");
   assertStringIncludes(item.text, "Not type-checked");
 });
+
+Deno.test("a type error is not a survivor when a pipe hides the exit code", async () => {
+  await using f = await Fixture.make(DENO_REPO);
+  const item = await f.check([
+    {
+      name: "text returned",
+      file: "sum.ts",
+      find: "return a + b",
+      replace: 'return "x"',
+    },
+  ], {
+    testCommand: "deno test 2>&1 | tail -40",
+    typeCheckCommand: "none",
+  });
+  assertEquals(item.mutants[0].outcome, "does not type-check");
+});
+
+Deno.test("AC1: only the last lines of the output still show that a test failed", async () => {
+  await using f = await Fixture.make(DENO_REPO);
+  const item = await f.check([
+    { name: "minus", file: "sum.ts", find: "a + b", replace: "a - b" },
+  ], {
+    testCommand: "deno test 2>&1 | tail -3",
+    typeCheckCommand: "none",
+  });
+  assertEquals(item.mutants[0].outcome, "caught");
+  assertStringIncludes(item.mutants[0].note, "no test could be named");
+});
+
+Deno.test("AC1: failures of every suite a command runs are named; one empty suite is no reason to stop", async () => {
+  await using f = await Fixture.make({
+    ...DENO_REPO,
+    "empty_test.ts": "",
+    "twice_test.ts":
+      `import { add } from "./sum.ts";\nDeno.test("again", () => { if (add(2, 2) !== 4) throw new Error("no"); });\n`,
+  });
+  const item = await f.check([
+    { name: "minus", file: "sum.ts", find: "a + b", replace: "a - b" },
+  ], {
+    testCommand:
+      "deno test empty_test.ts; deno test sum_test.ts; A=$?; deno test twice_test.ts && exit $A",
+    typeCheckCommand: "none",
+  });
+  assertEquals(item.mutants[0].failedTests, [
+    "adds",
+    "adding ... small numbers",
+    "adding ... large numbers",
+    "again",
+  ]);
+});

@@ -128,6 +128,9 @@ Jest and Vitest (`--json`, `--reporter=json`) and pytest (`-v` or `-rA`). With
 anything else, a non-zero exit still counts as caught, and the record keeps the
 end of the output instead of names.
 
+A pipe hides the exit code: `deno test | tail` always exits with 0. A failure is
+then seen only in the lines the pipe lets through, so leave pipes out.
+
 ## What the commands can see
 
 The test and type check commands get only `PATH`, `HOME`, `USER`, `LOGNAME`,

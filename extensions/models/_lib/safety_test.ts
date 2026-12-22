@@ -183,6 +183,15 @@ Deno.test("the commands see the basic variables, and more only when passEnv name
     Error,
   );
   assert(!e.message.includes("invented"));
+  const typed = await assertRejects(
+    () =>
+      f.check([ONE], {
+        testCommand: "true",
+        typeCheckCommand: `test ${planted} = x`,
+      }, { passEnv: "PLANTED_SECRET" }),
+    Error,
+  );
+  assert(!typed.message.includes("invented"));
   await assertRejects(
     () => f.check([ONE], { testCommand: "true" }, { passEnv: "GIT_DIR" }),
     Error,
@@ -208,6 +217,15 @@ Deno.test("hooks and filters of the repository don't run, and replaced objects a
     `touch ${f.root}/ran; cat`,
   );
   await sh(f.repo, "git", "config", "filter.mark.required", "true");
+  await sh(
+    f.repo,
+    "git",
+    "config",
+    "filter.mark.clean",
+    `touch ${f.root}/ran; cat`,
+  );
+  // As old as the commit no more, so that git status compares its content.
+  await Deno.utime(`${f.repo}/src.txt`, new Date(0), new Date(0));
   await f.check([ONE], { testCommand: "sh test.sh" });
   assertEquals(
     await Deno.stat(`${f.root}/ran`).then(() => true, () => false),

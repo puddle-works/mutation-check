@@ -1,6 +1,6 @@
 /** The copied output reader is unchanged, and Deno's list of failures is read. */
 import { assertEquals } from "jsr:@std/assert@1.0.19";
-import { denoFailures } from "./deno_failures.ts";
+import { denoFailures, saysFailed } from "./failures.ts";
 
 Deno.test("test_output.ts is the copy its header names", async () => {
   const text = await Deno.readTextFile(
@@ -45,4 +45,34 @@ error: Test failed
     "./b_test.ts (uncaught error)",
   ]);
   assertEquals(denoFailures("ok | 3 passed | 0 failed"), []);
+});
+
+Deno.test("a runner's closing line says that something failed, and passing ones don't", () => {
+  for (
+    const failed of [
+      "FAILED | 2 passed | 1 failed (3 steps) (2ms)",
+      "=== 1 failed, 2 passed in 0.10s ===",
+      "1 failed, 2 passed in 0.10s",
+      "==== 2 passed, 1 error in 0.10s ====",
+      "# fail 1",
+      "ℹ fail 12",
+      "Tests:       1 failed, 2 passed, 3 total",
+      "      Tests  1 failed | 2 passed (3)",
+      '{"numFailedTestSuites":1,"success":false,"testResults":[]}',
+    ]
+  ) assertEquals(saysFailed(`some output\n${failed}\n`), true, failed);
+  for (
+    const passed of [
+      "ok | 2 passed | 0 failed (2ms)",
+      "=== 2 passed in 0.10s ===",
+      "2 passed, 1 xfailed in 0.10s",
+      "# fail 0",
+      "ℹ fail 0",
+      "Tests:       2 passed, 2 total",
+      '{"numFailedTestSuites":0,"success":true,"testResults":[]}',
+      '{"success":false}',
+      "the build FAILED | then passed",
+      "a job with 1 failed step is retried",
+    ]
+  ) assertEquals(saysFailed(`some output\n${passed}\n`), false, passed);
 });

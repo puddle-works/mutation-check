@@ -13,7 +13,7 @@ import {
   removeTree,
   writeChanged,
 } from "./copies.ts";
-import { denoFailures } from "./deno_failures.ts";
+import { denoFailures, saysFailed } from "./failures.ts";
 import {
   commandEnvironment,
   everyText,
@@ -83,25 +83,36 @@ interface Verdict {
   failed: string[];
   /** Whether the output says that no test ran. */
   empty: boolean;
-  /** Whether Deno stopped on type errors before any test ran. */
+  /** Whether Deno stopped on type errors and no test failed. */
   typeErrors: boolean;
 }
 
 function judge(ended: Ended, tree: string): Verdict {
+  const output = `${ended.stdout}\n${ended.stderr}`;
   const parsed = parseTestOutput(ended.stdout, ended.stderr, tree);
-  const listed = denoFailures(`${ended.stdout}\n${ended.stderr}`);
-  const failed = listed.length > 0
+  const read = parsed.results.filter((r) => r.outcome === "failed")
+    .map((r) => r.name);
+  const listed = denoFailures(output);
+  const failed = listed.length === 0
+    ? read
+    // Deno's list names the steps; the reader only the tests around them.
+    : parsed.format === "deno"
     ? listed
-    : parsed.results.filter((r) => r.outcome === "failed").map((r) => r.name);
-  const known = parsed.format !== "exit-code";
+    : [...listed, ...read];
+  const anyFailed = failed.length > 0 || (parsed.failed ?? 0) > 0 ||
+    saysFailed(output);
+  const ranSome = (parsed.passed ?? 0) > 0 ||
+    parsed.results.some((r) => r.outcome === "passed");
+  // With exit 0 another program's words in the output are no reason, once
+  // tests ran.
+  const typeErrors = /^error: Type checking failed/m.test(output) &&
+    !anyFailed && (ended.code !== 0 || !ranSome);
   return {
-    passed: !ended.timedOut && ended.code === 0 && failed.length === 0 &&
-      !(parsed.failed ?? 0),
+    passed: !ended.timedOut && ended.code === 0 && !anyFailed && !typeErrors,
     failed: [...new Set(failed)],
-    empty: known && !(parsed.passed ?? 0) && !(parsed.failed ?? 0) &&
-      failed.length === 0,
-    typeErrors: parsed.results.length === 0 && listed.length === 0 &&
-      /^error: Type checking failed/m.test(`${ended.stdout}\n${ended.stderr}`),
+    empty: parsed.format !== "exit-code" && !ranSome && !anyFailed &&
+      !typeErrors && ended.code === 0,
+    typeErrors,
   };
 }
 
@@ -400,7 +411,7 @@ export async function check(
         const types = await checker.command(typeCheck);
         if (types.timedOut || types.code !== 0) {
           throw new Error(
-            `The type check (${typeCheck}) ${
+            `The type check (${hide(typeCheck)}) ${
               types.timedOut ? "passed its time limit" : "did not pass"
             } on the unchanged commit, so no mutant was tried. Give another typeCheckCommand, or none to skip it. The end of the output:\n${
               tail(types)

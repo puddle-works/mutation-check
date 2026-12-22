@@ -1,5 +1,5 @@
-// Copied verbatim from https://ampcode.com/@puddleworks/test-proves-change
-// at commit e0b5453161f69a467e400f0ba13b323478861a86, file
+// Copied verbatim from @puddleworks/test-proves-change
+// (https://swamp-club.com/extensions/@puddleworks/test-proves-change) at commit e0b5453161f69a467e400f0ba13b323478861a86, file
 // extensions/models/test_output.ts. sha256 of everything below this header:
 // f5d85a51d455916c657bafdb34515bf3b4ca0e2fd9fed00460b85163a6649bd1
 // Do not edit it here: change it in test-proves-change, then copy it again and
