@@ -97,16 +97,22 @@ for (
   });
 }
 
-const PYTHON = await new Deno.Command("python3", {
-  args: ["--version"],
-  stdout: "null",
-  stderr: "null",
-})
-  .output().then((o) => o.success, () => false);
+/** Whether this computer has Python; starting a missing program throws. */
+async function hasPython(): Promise<boolean> {
+  try {
+    return (await new Deno.Command("python3", {
+      args: ["--version"],
+      stdout: "null",
+      stderr: "null",
+    }).output()).success;
+  } catch {
+    return false;
+  }
+}
 Deno.test({
   name:
     "same-length Python mutants are seen, not the compiled code of the last one",
-  ignore: !PYTHON,
+  ignore: !await hasPython(),
   fn: async () => {
     await using f = await Fixture.make({
       "less.py": "def less(a):\n    return a < 3\n",

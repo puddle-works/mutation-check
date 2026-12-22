@@ -60,17 +60,24 @@ function collect(stream: ReadableStream<Uint8Array>) {
   };
 }
 
-/** Processes whose working folder is `folder` or inside it, on Linux. */
+/**
+ * Processes whose working folder is `folder` or inside it, on Linux. `find`
+ * reads /proc, because Deno may not without every permission.
+ */
 async function working(folder: string): Promise<number[]> {
-  const found: number[] = [];
-  for await (const e of Deno.readDir("/proc")) {
-    if (!/^\d+$/.test(e.name) || Number(e.name) === Deno.pid) continue;
-    const cwd = await Deno.readLink(`/proc/${e.name}/cwd`).catch(() => "");
-    if (cwd === folder || cwd.startsWith(`${folder}/`)) {
-      found.push(Number(e.name));
-    }
-  }
-  return found;
+  const pattern = folder.replace(/[\\*?[]/g, "\\$&");
+  const names = ["-lname", pattern, "-o", "-lname", `${pattern}/*`];
+  const depth = ["-mindepth", "2", "-maxdepth", "2", "-name", "cwd"];
+  const out = await new Deno.Command("find", {
+    args: ["/proc", ...depth, "(", ...names, ")"],
+    cwd: "/",
+    stdin: "null",
+    stdout: "piped",
+    stderr: "null",
+  }).output();
+  return [
+    ...new TextDecoder().decode(out.stdout).matchAll(/^\/proc\/(\d+)\/cwd$/gm),
+  ].map((m) => Number(m[1])).filter((pid) => pid !== Deno.pid);
 }
 
 /** The commands of one run. */

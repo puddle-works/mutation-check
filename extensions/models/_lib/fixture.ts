@@ -148,13 +148,14 @@ export class Fixture implements AsyncDisposable {
   }
 }
 
-/** Whether a process still runs. */
+/** Whether a process still runs; one that ended but was not collected doesn't. */
 export async function alive(pid: number): Promise<boolean> {
-  const out = await new Deno.Command("kill", {
-    args: ["-0", String(pid)],
+  const out = await new Deno.Command("ps", {
+    args: ["-o", "stat=", "-p", String(pid)],
     stderr: "null",
   }).output();
-  return out.success;
+  const state = new TextDecoder().decode(out.stdout).trim();
+  return state !== "" && !state.startsWith("Z");
 }
 
 /** One mutant's entry, by name. */

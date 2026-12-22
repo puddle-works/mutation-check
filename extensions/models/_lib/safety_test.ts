@@ -289,3 +289,19 @@ Deno.test("a temporary folder inside the repository is refused", async () => {
     before.replace(/ \d+ /g, " "),
   );
 });
+
+Deno.test({
+  name: "on Linux, a server a test starts in a session of its own is ended too",
+  ignore: Deno.build.os !== "linux",
+  fn: async () => {
+    await using f = await Fixture.make({
+      ...REPO,
+      "test.sh":
+        'setsid sleep 300 > /dev/null 2>&1 &\necho $! > "$OUT/pid"\nsleep 0.2\ngrep -q one src.txt\n',
+    });
+    f.env.OUT = f.root;
+    await f.check([ONE], { testCommand: "sh test.sh" }, { passEnv: "OUT" });
+    const pid = Number(await Deno.readTextFile(`${f.root}/pid`));
+    assert(!await alive(pid));
+  },
+});
