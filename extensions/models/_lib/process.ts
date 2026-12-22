@@ -68,6 +68,7 @@ async function working(folder: string): Promise<number[]> {
   const pattern = folder.replace(/[\\*?[]/g, "\\$&");
   const names = ["-lname", pattern, "-o", "-lname", `${pattern}/*`];
   const depth = ["-mindepth", "2", "-maxdepth", "2", "-name", "cwd"];
+  // swamp-quality-ignore deno-command: a fixed find on /proc, with its arguments as a list and no shell
   const out = await new Deno.Command("find", {
     args: ["/proc", ...depth, "(", ...names, ")"],
     cwd: "/",

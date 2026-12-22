@@ -53,7 +53,7 @@ const run = (
   more: Partial<RunItem> = {},
 ): RunItem => ({
   repository: "puddleworks-capture",
-  path: "/home/x/dev/puddleworks-capture",
+  path: "/srv/dev/puddleworks-capture",
   shownPath: "~/dev/puddleworks-capture",
   commit: "1a2b3c4d5e6f7a8b9c0d1a2b3c4d5e6f7a8b9c0d",
   startedAt: "2026-12-22T21:09:00.000Z",

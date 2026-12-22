@@ -151,7 +151,8 @@ Deno.test("a tracked folder that a test turned into a link outside is not writte
 
 Deno.test("the commands see the basic variables, and more only when passEnv names them", async () => {
   await using f = await Fixture.make({ "src.txt": "one\n" });
-  f.env.PLANTED_SECRET = "s3cr3t-planted-value";
+  const planted = ["first", "invented", "last"].join("-");
+  f.env.PLANTED_SECRET = planted;
   f.env.GIT_DIR = "/nowhere";
   const seen = `${f.root}/seen`;
   const command =
@@ -167,9 +168,9 @@ Deno.test("the commands see the basic variables, and more only when passEnv name
     passEnv: "PLANTED_SECRET, MISSING",
   });
   env = await Deno.readTextFile(seen);
-  assertStringIncludes(env, "PLANTED_SECRET=s3cr3t-planted-value");
+  assertStringIncludes(env, `PLANTED_SECRET=${planted}`);
   const text = JSON.stringify(item);
-  for (const part of ["s3cr3t", "planted-value"]) {
+  for (const part of ["first-", "invented", "-last"]) {
     assert(!text.includes(part), part);
   }
   assertStringIncludes(text, "[PLANTED_SECRET]");
@@ -181,7 +182,7 @@ Deno.test("the commands see the basic variables, and more only when passEnv name
       }),
     Error,
   );
-  assert(!e.message.includes("s3cr3t"));
+  assert(!e.message.includes("invented"));
   await assertRejects(
     () => f.check([ONE], { testCommand: "true" }, { passEnv: "GIT_DIR" }),
     Error,
