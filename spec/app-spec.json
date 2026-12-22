@@ -1,0 +1,72 @@
+{
+  "apiVersion": "puddleworks.dev/app-spec/v1",
+  "kind": "AppSpec",
+  "name": "mutation-check",
+  "title": "Check that tests catch a named set of broken variants",
+  "specification": {
+    "purpose": "For one repository, commit, test command and file of named find-and-replace mutants, apply each mutant in a scratch copy of the commit, confirm it still type-checks, run the tests and record which tests caught it, without changing the repository.",
+    "inputs": [
+      {
+        "name": "repository",
+        "type": "string",
+        "description": "The local git repository, as a full path or starting with ~/.",
+        "required": true
+      },
+      {
+        "name": "testCommand",
+        "type": "string",
+        "description": "The command that runs the tests in the copy, such as deno task test.",
+        "required": true
+      },
+      {
+        "name": "mutantsFile",
+        "type": "string",
+        "description": "The YAML or JSON file of mutants, as a full path or starting with ~/: a list, each with name, file, find and replace.",
+        "required": true
+      },
+      {
+        "name": "commit",
+        "type": "string",
+        "description": "The commit to check: a branch, tag or hash. Default HEAD.",
+        "required": false,
+        "default": "HEAD"
+      },
+      {
+        "name": "typeCheckCommand",
+        "type": "string",
+        "description": "The command that type-checks the copy. Empty: in a Deno project, its own check task, else deno check. none: no type check.",
+        "required": false,
+        "default": ""
+      },
+      {
+        "name": "timeoutSeconds",
+        "type": "integer",
+        "description": "How long each test run or type check may take, in seconds, from 1 to 3600. Default 300.",
+        "required": false,
+        "default": 300
+      }
+    ],
+    "output": "One record per run: the repository, the commit, when it ran, and for each mutant caught (with the names of the tests that failed, or by timeout), survived, no longer matches, or does not type-check, with the count of each. The tests must pass on the unchanged commit first; if not, the run stops and says so. Asked for a repository, it answers the latest run: its commit and time, the counts, and each surviving mutant by name, or that no check has been run for it yet.",
+    "outOfScope": [
+      "Generating mutants automatically",
+      "Changing the repository's checkout or committing anything"
+    ],
+    "settings": [
+      {
+        "name": "passEnv",
+        "description": "Names of further environment variables the test and type check commands may see, separated by commas. Empty: only the basic ones, such as PATH and HOME.",
+        "sensitive": false
+      }
+    ],
+    "recordedBy": "owner",
+    "recordedAt": "2026-12-22T19:03:15.260Z"
+  },
+  "delivery": {
+    "method": "packaged_script"
+  },
+  "source": {
+    "url": "http://127.0.0.1:3002/requests/5aa03737-7646-4251-b18b-7bc8d5b54967",
+    "version": 1,
+    "specHash": "da2fb5316fec0c98187c45895e05387995b5651ec0360124284560e650bb4639"
+  }
+}

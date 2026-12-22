@@ -1,0 +1,60 @@
+id: 00c64c9c-f1d2-4a6c-a0e2-4ff6cf7c0a31
+name: "@puddleworks/mutation-check"
+description: "For one repository, commit, test command and file of named find-and-replace mutants, apply each mutant in a scratch copy of the commit, confirm it still type-checks, run the tests and record which tests caught it, without changing the repository."
+version: 1
+tags:
+  puddle: "true"
+  maxReruns: "5"
+  maxWallClock: "30m"
+
+inputs:
+  type: object
+  properties:
+    repository:
+      type: string
+      description: "The local git repository, as a full path or starting with ~/."
+    testCommand:
+      type: string
+      description: "The command that runs the tests in the copy, such as deno task test."
+    mutantsFile:
+      type: string
+      description: "The YAML or JSON file of mutants, as a full path or starting with ~/: a list, each with name, file, find and replace."
+    commit:
+      type: string
+      description: "The commit to check: a branch, tag or hash. Default HEAD."
+      default: "HEAD"
+    typeCheckCommand:
+      type: string
+      description: "The command that type-checks the copy. Empty: in a Deno project, its own check task, else deno check. none: no type check."
+      default: ""
+    timeoutSeconds:
+      type: integer
+      description: "How long each test run or type check may take, in seconds, from 1 to 3600. Default 300."
+      default: 300
+  required:
+    - repository
+    - testCommand
+    - mutantsFile
+
+jobs:
+  - name: main
+    description: "Run mutation-check once with the user's inputs."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "One record per run: the repository, the commit, when it ran, and for each mutant caught (with the names of the tests that failed, or by timeout), survived, no longer matches, or does not type-check, with the count of each. The tests must pass on the unchanged commit first; if not, the run stops and says so. Asked for a repository, it answers the latest run: its commit and time, the counts, and each surviving mutant by name, or that no check has been run for it yet."
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: mutation-check-model
+          methodName: run
+          inputs:
+            repository: ${{ inputs.repository }}
+            testCommand: ${{ inputs.testCommand }}
+            mutantsFile: ${{ inputs.mutantsFile }}
+            commit: ${{ inputs.commit }}
+            typeCheckCommand: ${{ inputs.typeCheckCommand }}
+            timeoutSeconds: ${{ inputs.timeoutSeconds }}

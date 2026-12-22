@@ -77,3 +77,62 @@ It holds one puddle: one extension with one bounded purpose.
 
 [adr]: https://github.com/puddle-works/puddleworks-apps/blob/main/docs/adr/ADR-004-one-repo-per-puddle.md
 [ui]: https://github.com/puddle-works/puddleworks-capture/blob/main/docs/adr/ADR-006-preact-on-the-server.md
+
+<!-- BEGIN puddleworks-factory app section -->
+# mutation-check
+
+Check that tests catch a named set of broken variants. Built by puddleworks-factory from the app spec `mutation-check`;
+the specification below was agreed before it was handed over.
+
+Spec: [where it was agreed](http://127.0.0.1:3002/requests/5aa03737-7646-4251-b18b-7bc8d5b54967), version 1, hash `da2fb5316fec0c98187c45895e05387995b5651ec0360124284560e650bb4639`.
+
+## Bounded purpose
+
+For one repository, commit, test command and file of named find-and-replace mutants, apply each mutant in a scratch copy of the commit, confirm it still type-checks, run the tests and record which tests caught it, without changing the repository.
+
+## Inputs (the run form)
+
+- `repository` (string, required) — The local git repository, as a full path or starting with ~/.
+- `testCommand` (string, required) — The command that runs the tests in the copy, such as deno task test.
+- `mutantsFile` (string, required) — The YAML or JSON file of mutants, as a full path or starting with ~/: a list, each with name, file, find and replace.
+- `commit` (string, `"HEAD"`) — The commit to check: a branch, tag or hash. Default HEAD.
+- `typeCheckCommand` (string, empty) — The command that type-checks the copy. Empty: in a Deno project, its own check task, else deno check. none: no type check.
+- `timeoutSeconds` (integer, `300`) — How long each test run or type check may take, in seconds, from 1 to 3600. Default 300.
+
+## Settings (set once per model instance)
+
+- `passEnv` — Names of further environment variables the test and type check commands may see, separated by commas. Empty: only the basic ones, such as PATH and HOME.
+
+## Output
+
+One record per run: the repository, the commit, when it ran, and for each mutant caught (with the names of the tests that failed, or by timeout), survived, no longer matches, or does not type-check, with the count of each. The tests must pass on the unchanged commit first; if not, the run stops and says so. Asked for a repository, it answers the latest run: its commit and time, the counts, and each surviving mutant by name, or that no check has been run for it yet.
+
+## Out of scope
+
+- Generating mutants automatically
+- Changing the repository's checkout or committing anything
+
+Anything on this list, or anything beyond the purpose above, needs a new
+spec. Do not add it here, and do not add permissions or secrets the
+settings above do not name.
+
+## Finishing the draft
+
+1. Replace the `run` stub in `extensions/models/mutation_check.ts` with the
+   real behaviour. Keep the argument names: the workflow and the run form
+   depend on them.
+2. Give `ResultSchema.items` the shape of the output above, and add tests for
+   the behaviour to `extensions/models/mutation_check_test.ts`. Leave the
+   generated tests as they are: they stub `run`, so they keep passing. Tests
+   of the behaviour call `run` directly with working settings.
+3. If the tests need permissions (`--allow-read`, `--allow-net`, …), add the
+   same flags to the "Test it" command in `README.md` and to the test commands
+   in `.github/workflows/ci.yml`, and, if the repo has a `Makefile`, to its
+   `test` target.
+4. `deno check` and `deno test` must pass before review.
+
+A web UI is Preact rendered on the server, written with `h()` in `.ts`,
+because the swamp registry rejects `.tsx`. The Factory's viewer works this
+way.
+
+<!-- END puddleworks-factory app section -->

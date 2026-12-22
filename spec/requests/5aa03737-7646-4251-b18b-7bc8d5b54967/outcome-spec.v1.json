@@ -1,0 +1,106 @@
+{
+  "format": "puddleworks.dev/outcome-spec/v1",
+  "request": {
+    "id": "5aa03737-7646-4251-b18b-7bc8d5b54967",
+    "title": "Check that tests catch a named set of broken variants",
+    "initialDescription": "Given a repository, a commit, a test command and a file of named find-and-replace mutants, apply each mutant in a scratch clone, confirm it still type-checks, run the candidate's tests and record which tests catch it. Surviving mutants and mutants whose search text no longer matches are reported separately.",
+    "currentProcess": "By hand: break the code with sed, run the tests, put the file back, one change at a time.",
+    "url": "http://127.0.0.1:3002/requests/5aa03737-7646-4251-b18b-7bc8d5b54967"
+  },
+  "specification": {
+    "version": 1,
+    "kind": "app",
+    "problemStatement": "To check that new tests really catch mistakes, I break the code by hand with sed, run the tests, and put the file back, one change at a time. It happened in 11 sessions. It is slow, easy to leave a file broken, and nothing records which tests caught which mistake.",
+    "desiredOutcome": "A swamp behavior, @puddleworks/mutation-check, that for a repository, a commit, a test command and a file of named find-and-replace mutants applies each mutant in a scratch copy of that commit, confirms it still type-checks, runs the tests and records which tests caught it. It reports surviving mutants, and mutants whose search text no longer matches, separately. The repository's own checkout is never changed. A recipe answers \"mutation check results for capture\" from the latest run.",
+    "scope": {
+      "in": [
+        "One repository, one commit, one test command and one mutants file per run",
+        "Mutants as name, file, find text and replacement text",
+        "A scratch copy of the commit per run, removed afterwards",
+        "Per mutant: caught (with the failing test names), survived, no longer matches, or does not type-check",
+        "A time limit per test run, so a mutant that hangs is reported as caught by timeout"
+      ],
+      "out": [
+        "Generating mutants automatically",
+        "Changing the repository's checkout or committing anything"
+      ]
+    },
+    "constraints": [
+      "The repository's checkout is never modified",
+      "The scratch copy is removed even when a run fails",
+      "Answered without calling any model"
+    ],
+    "assumptions": [
+      "The test command works in a clean copy of the commit"
+    ],
+    "acceptanceCriteria": [
+      {
+        "id": "AC1",
+        "text": "A mutant the tests catch is recorded as caught, with the names of the tests that failed"
+      },
+      {
+        "id": "AC2",
+        "text": "A mutant no test catches is recorded as survived"
+      },
+      {
+        "id": "AC3",
+        "text": "A mutant whose find text is not in the file at that commit is recorded as no longer matching, and nothing is run for it"
+      },
+      {
+        "id": "AC4",
+        "text": "A mutant that stops the code type-checking is recorded as not type-checking, not as caught"
+      },
+      {
+        "id": "AC5",
+        "text": "After the run, the repository's working tree and HEAD are exactly as before, and the scratch copy is gone"
+      },
+      {
+        "id": "AC6",
+        "text": "A test run that exceeds the time limit is stopped and the mutant recorded as caught by timeout"
+      },
+      {
+        "id": "AC7",
+        "text": "Asked \"mutation check results for capture\", it answers the latest run's counts and each surviving mutant by name"
+      }
+    ],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "mutation check results for capture",
+          "answer": "The latest mutation run for that repository: how many mutants were caught, survived, no longer match or don't type-check, and the surviving ones by name."
+        }
+      ],
+      "pieces": [
+        {
+          "name": "repo",
+          "shape": "word"
+        }
+      ],
+      "whenEmpty": "No mutation check has been run for that repository yet.",
+      "candidateExtensions": []
+    },
+    "effects": {
+      "kind": "read",
+      "changes": []
+    },
+    "risk": "low",
+    "complexity": "small"
+  },
+  "agreement": {
+    "agreedBy": {
+      "name": "owner",
+      "email": ""
+    },
+    "agreedAt": "2026-12-22T19:03:15.260Z",
+    "specHash": "da2fb5316fec0c98187c45895e05387995b5651ec0360124284560e650bb4639"
+  },
+  "participants": [
+    {
+      "role": "outcome_owner",
+      "name": "owner",
+      "email": ""
+    }
+  ],
+  "openQuestions": [],
+  "exportedAt": "2026-12-22T20:45:49.293Z"
+}
